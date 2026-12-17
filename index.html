@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MonkMode PRO</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 50px; background: #111; color: white; }
+    button { background: #ff9900; padding: 15px 30px; font-size: 20px; border: none; border-radius: 10px; cursor: pointer; }
+    .pro { color: #00ff88; font-size: 40px; display: none; }
+  </style>
+</head>
+<body>
+  <h1>MonkMode <span id="badge">FREE</span></h1>
+  <p id="msg">Focus Mode Lock Hai. Premium Lo Toh Khulega.</p>
+  <div id="paySection">
+    <button onclick="payNow()">Go PRO - ₹99 Pay Karo</button>
+  </div>
+  <div id="proSection" class="pro">🔥 AB TU PRO HAI 🔥</div>
+<script>
+async function payNow() {
+  const res = await fetch("/api/create-order", { method: "POST" });
+  const data = await res.json();
+  const options = {
+    key: data.key,
+    amount: 9900,
+    currency: "INR",
+    name: "MonkMode",
+    description: "PRO Membership",
+    order_id: data.order_id,
+    handler: async function (response) {
+      const verify = await fetch("/api/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(response)
+      });
+      const result = await verify.json();
+      if (result.success) {
+        document.getElementById("badge").innerText = "PRO";
+        document.getElementById("badge").style.color = "#00ff88";
+        document.getElementById("msg").innerText = "Maza aa gaya! Ab sab khula hai.";
+        document.getElementById("paySection").style.display = "none";
+        document.getElementById("proSection").style.display = "block";
+        localStorage.setItem("isPro", "true");
+        alert("Payment Successful! Welcome to PRO");
+      } else {
+        alert("Payment fail ho gaya");
+      }
+    },
+    prefill: { name: "Test User", email: "test@test.com", contact: "9999999999" },
+    theme: { color: "#ff9900" }
+  };
+  const rzp = new Razorpay(options);
+  rzp.open();
+}
+if (localStorage.getItem("isPro") === "true") {
+  document.getElementById("badge").innerText = "PRO";
+  document.getElementById("paySection").style.display = "none";
+  document.getElementById("proSection").style.display = "block";
+}
+</script>
+</body>
+    </html>
